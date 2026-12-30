@@ -17,7 +17,7 @@ repositories {
 
 dependencies {
     // https://mvnrepository.com/artifact/org.apache.kafka/kafka-streams
-    implementation 'org.apache.kafka:kafka-streams:4.1.1'
+    implementation 'org.apache.kafka:kafka-streams:4.2.2'
 
     // https://mvnrepository.com/artifact/org.slf4j/slf4j-api
     implementation 'org.slf4j:slf4j-api:1.7.36'
@@ -25,7 +25,7 @@ dependencies {
     // https://mvnrepository.com/artifact/org.slf4j/slf4j-simple
     implementation 'org.slf4j:slf4j-simple:1.7.36'
 
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.13.3'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.11'
 }
 
 test {

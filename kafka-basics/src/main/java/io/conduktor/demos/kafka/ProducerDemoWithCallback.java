@@ -32,45 +32,35 @@ public class ProducerDemoWithCallback {
 
 
         // create the Producer
-        KafkaProducer<String, String> producer = new KafkaProducer<>(properties);
-
-        for (int j = 0; j < 10; j++) {
-            for (int i = 0; i < 30; i++) {
-                // create a Producer record
-                ProducerRecord<String, String> producerRecord = new ProducerRecord<>("demo_java", "hello world " + i);
-                // send data
-                producer.send(producerRecord, new Callback() {
-                    @Override
-                    public void onCompletion(RecordMetadata recordMetadata, Exception e) {
-                        // executes every time a record is successfully sent or an exception is thrown
-                        if (e == null) {
-                            // the record was successfully sent
-                            log.info("Received new metadata. \n" +
-                                    "Topic: " + recordMetadata.topic() + "\n" +
-                                    "Partition: " + recordMetadata.partition() + "\n" +
-                                    "Offset: " + recordMetadata.offset() + "\n" +
-                                    "Timestamp: " + recordMetadata.timestamp());
-                        } else {
-                            log.error("Error while producing", e);
+        try (KafkaProducer<String, String> producer = new KafkaProducer<>(properties)) {
+            for (int j = 0; j < 10; j++) {
+                for (int i = 0; i < 30; i++) {
+                    ProducerRecord<String, String> producerRecord = new ProducerRecord<>("demo_java", "hello world " + i);
+                    producer.send(producerRecord, new Callback() {
+                        @Override
+                        public void onCompletion(RecordMetadata recordMetadata, Exception e) {
+                            if (e == null) {
+                                log.info("Received new metadata. Topic: {}, Partition: {}, Offset: {}, Timestamp: {}",
+                                        recordMetadata.topic(), recordMetadata.partition(), recordMetadata.offset(),
+                                        recordMetadata.timestamp());
+                            } else {
+                                log.error("Error while producing", e);
+                            }
                         }
-                    }
-                });
+                    });
+                }
+
+                try {
+                    Thread.sleep(500);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    log.warn("Interrupted while producing demo records", e);
+                    break;
+                }
             }
 
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-
+            producer.flush();
         }
-
-
-        // tell producer to send all data and block until done -- synchronous
-        producer.flush();
-
-        // flush and close producer
-        producer.close();
 
     }
 }

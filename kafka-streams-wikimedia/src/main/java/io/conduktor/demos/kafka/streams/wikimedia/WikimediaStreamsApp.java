@@ -28,6 +28,14 @@ public class WikimediaStreamsApp {
     }
 
     public static void main(String[] args) {
+        final Topology appTopology = buildTopology();
+        LOGGER.info("Topology: {}", appTopology.describe());
+        KafkaStreams streams = new KafkaStreams(appTopology, properties);
+        Runtime.getRuntime().addShutdownHook(new Thread(streams::close, "kafka-streams-shutdown"));
+        streams.start();
+    }
+
+    static Topology buildTopology() {
         StreamsBuilder builder = new StreamsBuilder();
         KStream<String, String> changeJsonStream = builder.stream(INPUT_TOPIC);
 
@@ -40,9 +48,6 @@ public class WikimediaStreamsApp {
         EventCountTimeseriesBuilder eventCountTimeseriesBuilder = new EventCountTimeseriesBuilder(changeJsonStream);
         eventCountTimeseriesBuilder.setup();
 
-        final Topology appTopology = builder.build();
-        LOGGER.info("Topology: {}", appTopology.describe());
-        KafkaStreams streams = new KafkaStreams(appTopology, properties);
-        streams.start();
+        return builder.build();
     }
 }

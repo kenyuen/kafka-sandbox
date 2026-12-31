@@ -20,12 +20,17 @@ dependencies {
     implementation 'org.apache.kafka:kafka-streams:4.2.2'
 
     // https://mvnrepository.com/artifact/org.slf4j/slf4j-api
-    implementation 'org.slf4j:slf4j-api:1.7.36'
+    implementation 'org.slf4j:slf4j-api:2.0.16'
 
     // https://mvnrepository.com/artifact/org.slf4j/slf4j-simple
-    implementation 'org.slf4j:slf4j-simple:1.7.36'
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.16'
 
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.11'
+
+    testImplementation platform('org.junit:junit-bom:5.10.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.apache.kafka:kafka-streams-test-utils:4.2.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
